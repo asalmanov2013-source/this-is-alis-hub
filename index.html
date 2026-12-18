@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ali's Hub</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b12;color:white;font-family:Arial,sans-serif}
+header{padding:24px 7%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;background:#111827}
+.logo{font-size:27px;font-weight:bold}
+.logo span{color:#f5c45e}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+button{background:#222d43;color:white;border:1px solid #394966;border-radius:10px;padding:12px 17px;cursor:pointer}
+button:hover{border-color:#f5c45e}
+main{padding:35px 7%}
+.hero{padding:45px 30px;background:linear-gradient(120deg,#263858,#171d2e);border-radius:22px}
+h1{font-size:clamp(35px,6vw,58px);margin:10px 0}
+h2{margin-top:35px}
+p{color:#b7c0d0;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:#151d2c;border:1px solid #303c52;padding:22px;border-radius:17px}
+.card h3{margin-top:0}
+#viewer{display:none;margin-top:20px}
+iframe{width:100%;height:500px;background:white;border:0;border-radius:12px}
+input{padding:12px;border-radius:9px;border:1px solid #45516b;background:#090b12;color:white;max-width:100%;width:350px}
+footer{padding:30px 7%;color:#8993a9}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">ALI'S <span>HUB</span></div>
+<nav>
+<button onclick="go('games')">Games</button>
+<button onclick="go('movies')">Movies</button>
+<button onclick="go('web')">Web</button>
+<button onclick="go('about')">About</button>
+</nav>
+</header>
+
+<main>
+<section class="hero">
+<p>WELCOME TO YOUR PERSONAL ENTERTAINMENT HUB</p>
+<h1>Everything in one place.</h1>
+<p>Games, videos, websites and more. Welcome to Ali's Hub.</p>
+<button onclick="go('games')">Explore games</button>
+</section>
+
+<section id="games">
+<h2>🎮 Games</h2>
+<div class="grid">
+<div class="card">
+<h3>Tic-Tac-Toe</h3>
+<p>Play a classic game directly inside Ali's Hub.</p>
+<button onclick="tic()">Play now</button>
+<div id="tic"></div>
+</div>
+<div class="card">
+<h3>2048</h3>
+<p>Combine matching numbers and reach 2048.</p>
+<button onclick="game2048()">Play now</button>
+<div id="game"></div>
+</div>
+<div class="card">
+<h3>More games</h3>
+<p>More games can be added as we build the website.</p>
+</div>
+</div>
+</section>
+
+<section id="movies">
+<h2>🎬 Movies & Videos</h2>
+<div class="grid">
+<div class="card">
+<h3>YouTube</h3>
+<p>Watch videos using the official YouTube player.</p>
+<input id="yt" placeholder="Paste a YouTube video URL">
+<button onclick="youtube()">Watch</button>
+<div id="ytplayer"></div>
+</div>
+<div class="card">
+<h3>Movie library</h3>
+<p>Your movie collection will go here. Add links to services and movies you are allowed to watch.</p>
+</div>
+</div>
+</section>
+
+<section id="web">
+<h2>🌐 Web viewer</h2>
+<div class="card">
+<p>Try opening a website inside this page. Some websites prevent embedding, so this is not a full proxy.</p>
+<input id="address" value="https://example.com">
+<button onclick="openWeb()">Open</button>
+<div id="viewer"><iframe id="browser" title="Website viewer"></iframe></div>
+</div>
+</section>
+
+<section id="about">
+<h2>About Ali's Hub</h2>
+<div class="card">
+<p>A personal website made by Ali. More features coming soon.</p>
+<p>AI assistant: coming soon. A secure AI connection still needs to be added.</p>
+</div>
+</section>
+</main>
+
+<footer>ALI'S HUB · Personal website project</footer>
+
+<script>
+function go(id){
+document.getElementById(id).scrollIntoView({behavior:"smooth"});
+}
+function openWeb(){
+let url=document.getElementById("address").value.trim();
+if(!/^https?:\/\//i.test(url))url="https://"+url;
+document.getElementById("browser").src=url;
+document.getElementById("viewer").style.display="block";
+}
+function youtube(){
+let url=document.getElementById("yt").value;
+let id="";
+try{
+let u=new URL(url);
+id=u.searchParams.get("v")||u.pathname.split("/").pop();
+}catch(e){}
+if(!/^[a-zA-Z0-9_-]{11}$/.test(id)){
+alert("Enter a valid YouTube video URL.");
+return;
+}
+document.getElementById("ytplayer").innerHTML=
+'<iframe title="YouTube video" src="https://www.youtube.com/embed/'+id+'" allowfullscreen></iframe>';
+}
+function tic(){
+let cells=Array(9).fill("");
+let turn="X";
+let target=document.getElementById("tic");
+function draw(){
+target.innerHTML="<p>"+turn+"'s turn</p><div style='display:grid;grid-template-columns:repeat(3,55px);gap:4px'>"+
+cells.map((v,i)=>'<button style="height:55px;font-size:22px" onclick="moveTic('+i+')">'+v+'</button>').join("")+
+"</div><button onclick='tic()'>Restart</button>";
+}
+window.moveTic=function(i){
+if(cells[i])return;
+cells[i]=turn;
+let wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let winner=wins.some(w=>w.every(j=>cells[j]===turn));
+if(winner){draw();target.innerHTML+="<p>"+turn+" wins!</p>";return;}
+if(cells.every(Boolean)){draw();target.innerHTML+="<p>It's a draw!</p>";return;}
+turn=turn==="X"?"O":"X";
+draw();
+};
+draw();
+}
+function game2048(){
+let a=Array(16).fill(0);
+function add(){
+let empty=a.map((v,i)=>v===0?i:-1).filter(i=>i>=0);
+if(empty.length)a[empty[Math.floor(Math.random()*empty.length)]]=2;
+}
+function draw(){
+document.getElementById("game").innerHTML=
+"<p>Use arrow keys to move.</p><div style='display:grid;grid-template-columns:repeat(4,48px);gap:4px'>"+
+a.map(v=>'<div style="height:48px;background:#34435e;border-radius:7px;display:grid;place-items:center">'+(v||"")+"</div>").join("")+"</div>";
+}
+function move(key){
+for(let r=0;r<4;r++){
+let ids=key==="left"||key==="right"?[0,1,2,3].map(c=>r*4+(key==="right"?3-c:c)):[0,1,2,3].map(c=>(key==="down"?3-c:c)*4+r);
+let vals=ids.map(i=>a[i]).filter(Boolean),out=[];
+for(let i=0;i<vals.length;i++){
+if(vals[i]===vals[i+1]){out.push(vals[i]*2);i++;}
+else out.push(vals[i]);
+}
+ids.forEach((id,j)=>a[id]=out[j]||0);
+}
+add();draw();
+}
+window.onkeydown=e=>{
+let keys={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"};
+if(keys[e.key]&&document.getElementById("game").innerHTML){
+e.preventDefault();move(keys[e.key]);
+}
+};
+add();draw();
+}
+</script>
+</body>
+</html>
